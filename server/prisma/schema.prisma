@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  email     String   @unique
+  password  String
+  updatedAt DateTime @updatedAt
+
+  authoredTasks Task[] @relation("TasksAuthored")
+  assignedTasks Task[] @relation("TasksAssigned")
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  title       String
+  description String
+
+  authorId String
+  author   User   @relation("TasksAuthored", fields: [authorId], references: [id])
+
+  executorId String
+  executor   User   @relation("TasksAssigned", fields: [executorId], references: [id])
+}
