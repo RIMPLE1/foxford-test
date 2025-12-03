@@ -1,10 +1,10 @@
 import { Controller } from '@nestjs/common';
-import { UserService } from './user.service';
+import { UsersService } from './users.service';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @ApiBearerAuth()
 @ApiTags('Пользователи')
-@Controller('user')
-export class UserController {
-  constructor(private userService: UserService) {}
+@Controller('users')
+export class UsersController {
+  constructor(private usersService: UsersService) {}
 }

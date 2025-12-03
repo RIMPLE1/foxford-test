@@ -9,7 +9,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
-export class UserService {
+export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   async findAll() {
@@ -51,7 +51,6 @@ export class UserService {
     }
 
     const hashedPassword = this.hashPassword(user.password);
-    console.log(hashedPassword);
     const savedUser = await this.prisma.user.create({
       data: {
         email: user.email,

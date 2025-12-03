@@ -4,31 +4,31 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { LoginDto, RegisterDto } from './dto';
-import { UserService } from 'src/user/user.service';
+import { UsersService } from 'src/users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { compareSync } from 'bcrypt';
-import { User } from 'generated/prisma/client';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private userService: UserService,
+    private usersService: UsersService,
     private jwtService: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
-    const user = await this.userService.findOne(dto.email);
+    const user = await this.usersService.findOne(dto.email);
     if (user) {
       throw new ConflictException(
         'Пользователь с таким email уже зарегистрирован',
       );
     }
-    const createdUser = await this.userService.create(dto);
+    const createdUser = await this.usersService.create(dto);
     return this.generateTokens(createdUser);
   }
 
   async login(dto: LoginDto) {
-    const user = await this.userService.findOne(dto.email).catch(() => {
+    const user = await this.usersService.findOne(dto.email).catch(() => {
       return null;
     });
     if (!user || !compareSync(dto.password, user.password)) {
@@ -44,7 +44,7 @@ export class AuthService {
     if (!result) {
       throw new UnauthorizedException('Invalid refresh token');
     }
-    const user = await this.userService.findOne(result.id);
+    const user = await this.usersService.findOne(result.id);
     return this.generateTokens(user);
   }
 
